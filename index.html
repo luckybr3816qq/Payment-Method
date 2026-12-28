@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment QR</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; }
+        #qr-container { margin: 20px auto; }
+        #payment-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border: 1px solid #ccc; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; text-align: center; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        input { padding: 10px; width: 80%; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <h2>Scan to Pay</h2>
+    <div id="qr-container"></div>
+
+    <div id="payment-modal">
+        <h3>Payment Request</h3>
+        <p>Amount: ₹1500</p>
+        <p>Recipient: 8864970453@upi</p>
+        <button onclick="selectStatus('approved')">Approved</button>
+        <button onclick="selectStatus('collect')">Collect</button>
+        <p id="pin-step" style="display:none;">Enter PIN:</p>
+        <input type="password" id="pin-input" placeholder="Enter PIN" style="display:none;">
+        <button id="submit-btn" onclick="processPayment()" style="display:none;">Submit</button>
+    </div>
+
+    <script>
+        // Generate QR Code
+        var qrcode = new QRCode(document.getElementById("qr-container"), {
+            text: "upi://pay?pa=8864970453@upi&pn=Merchant&am=1500&cu=INR",
+            width: 200,
+            height: 200
+        });
+
+        function selectStatus(status) {
+            document.getElementById('pin-step').style.display = 'block';
+            document.getElementById('pin-input').style.display = 'block';
+            document.getElementById('submit-btn').style.display = 'inline-block';
+        }
+
+        function processPayment() {
+            var pin = document.getElementById('pin-input').value;
+            if(pin.length === 4) {
+                // Trigger UPI Payment
+                var upiLink = "upi://pay?pa=8864970453@upi&pn=Merchant&am=1500&cu=INR";
+                window.location.href = upiLink;
+            } else {
+                alert("Invalid PIN");
+            }
+        }
+    </script>
+</body>
+</html>
